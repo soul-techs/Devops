@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interavl: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interavl: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interavl: "weekly"

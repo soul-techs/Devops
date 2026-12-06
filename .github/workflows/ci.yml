@@ -38,3 +38,12 @@ jobs:
 
       - name: Construire l'image Docker
         run: docker build -t devops-demo .
+
+      - name: Scanner l'image avec Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --severity HIGH<CRITICAL
+            --exit-code 0 \
+            devops-demo
