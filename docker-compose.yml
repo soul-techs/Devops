@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: devops
       POSTGRES_USER: devops
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: devops
     ports:
       - "5432:5432"
     volumes:
@@ -22,7 +22,7 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/devops
       DB_USER: devops
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: devops
     depends_on:
       db:
         condition: service_healthy
