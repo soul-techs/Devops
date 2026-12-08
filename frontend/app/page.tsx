@@ -12,7 +12,7 @@ export default async function Home() {
   
   return (
     <main style = {{padding: 24}}>
-      <h1>Messages</h1>
+      <h1>Messages v2</h1>
 
       <ul>
         {messages.map((m) => (
