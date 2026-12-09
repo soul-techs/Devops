@@ -75,8 +75,11 @@ spec:
     spec:
       containers:
         - name: api
-          image: devops-api:1.0
+          image: devops-api:1.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
           env:
             - name: DB_URL
               value: jdbc:postgresql://db:5432/devops
@@ -132,8 +135,12 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: devops-frontend:1.0
+          image: devops-frontend:1.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
           env:
             - name: API_URL
               value: http://app:8080

@@ -8,6 +8,8 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN useradd --system --uid 10001 appuser
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
+USER 10001
 ENTRYPOINT ["java", "-jar", "app.jar"]
