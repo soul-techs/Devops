@@ -72,3 +72,32 @@ jobs:
         continue-on-error: true
 
       - run: npm run build
+  publish:
+    needs: [build,frontend]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+     - uses: actions/checkout@v4
+
+     - uses: docker/setup-buildx-action@v3
+       with:
+         registry: ghcr.io
+         username: ${{ github.actor }}
+         password: ${{ secrets.GITHUB_TOKEN }}
+
+     - name: Publier l'image de l'API
+       uses: docker/build-push-action@v6
+       with:
+         context: .
+         push: true
+         tags: ghcr.io/soul-techs/devops-api:${{ github.sha }}
+     - name: Publier l'image du frontend
+       uses: docker/build-push-action@v6
+       with:
+         context: ./frontend
+         push: true
+         tags: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
