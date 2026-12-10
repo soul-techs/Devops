@@ -75,7 +75,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: devops-api:1.1
+          image: devops-api:1.2
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsNonRoot: true
