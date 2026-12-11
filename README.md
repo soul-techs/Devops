@@ -98,6 +98,7 @@ kubectl port-forward svc/app 8080:8080
 ```
 
 ## Supervision
+![Memoire JVM dans grafan](/docs/grafana.png)
 
 ```bash
 kubectl create secret generic grafana-secret \
