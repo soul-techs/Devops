@@ -55,7 +55,6 @@ jobs:
     defaults:
       run:
         working-directory: frontend
-
     steps:
       - uses: actions/checkout@v4
 
@@ -67,11 +66,26 @@ jobs:
 
       - run: npm ci
 
-      - name: Audit des dépendances
+      - name: Audit des dependances
         run: npm audit --audit-level=high
         continue-on-error: true
 
       - run: npm run build
+
+      - name: Construire l'image Docker du frontend
+        run: docker build -t devops-frontend .
+
+      - name: Scanner l'image du frontend avec Trivy
+        run: |
+          docker run --rm \
+          -v /var/run/docker.sock:/var/run/docker.sock \
+          aquasec/trivy:latest image \
+          --db-repository public.ecr.aws/aquasecurity/trivy-db \
+          --severity HIGH,CRITICAL \
+          --exit-code 0 \
+          devops-frontend
+
+
   publish:
     needs: [build,frontend]
     if: github.event_name == 'push'

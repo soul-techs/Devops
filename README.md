@@ -115,6 +115,7 @@ kubectl port-forward svc/grafana 3001:3000
 
 ## Sécurité
 
+-
 - Conteneurs exécutés **sans root** (`runAsNonRoot`, identifiants numériques) et `allowPrivilegeEscalation: false`.
 - **Limites de ressources** (`requests` et `limits`) sur chaque pod.
 - Mots de passe stockés dans des **Secrets Kubernetes** créés en ligne de commande, jamais dans le dépôt.
