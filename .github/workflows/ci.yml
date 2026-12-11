@@ -47,7 +47,7 @@ jobs:
             --db-repository public.ecr.aws/aquasecurity/trivy-db \
             --java-db-repository public.ecr.aws/aquasecurity/trivy-java-db \
             --severity HIGH,CRITICAL \
-            --exit-code 0 \
+            --exit-code 1 \
             devops-demo
 
   frontend:
@@ -82,7 +82,7 @@ jobs:
           aquasec/trivy:latest image \
           --db-repository public.ecr.aws/aquasecurity/trivy-db \
           --severity HIGH,CRITICAL \
-          --exit-code 0 \
+          --exit-code 1 \
           devops-frontend
 
 
