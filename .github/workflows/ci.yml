@@ -131,3 +131,25 @@ jobs:
          push: true
 
          tags: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
+
+  update-manifests:
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mettre à jour les tags d'image
+        run: |
+          sed -i "s|image: ghcr.io/soul-techs/devops-api:.*|image: ghcr.io/soul-techs/devops-api:${{ github.sha }}|" k8s/devops.yaml
+          sed -i "s|image: ghcr.io/soul-techs/devops-frontend:.*|image: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}|" k8s/devops.yaml
+
+      - name: Enregistrer et pousser le changement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/devops.yaml
+          git diff --cached --quiet || git commit -m "Deploiement ${{ github.sha }}"
+          git push
