@@ -84,10 +84,23 @@ jobs:
           --severity HIGH,CRITICAL \
           --exit-code 1 \
           devops-frontend
-
+  lint:
+     runs-on: ubuntu-latest
+     defaults:
+      run:
+        working-directory: frontend
+     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
 
   publish:
-    needs: [build,frontend]
+    needs: [build,frontend,lint]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
@@ -116,4 +129,5 @@ jobs:
        with:
          context: ./frontend
          push: true
+
          tags: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
