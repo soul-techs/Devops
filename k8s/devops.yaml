@@ -75,7 +75,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/soul-techs/devops-api:12f2ee1debb7dce1e21a2b7c64a370dcb17376b8
+          image: ghcr.io/soul-techs/devops-api:69fd8332dcb553437c058220a698dcd580a21851
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsNonRoot: true
@@ -135,7 +135,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/soul-techs/devops-frontend:12f2ee1debb7dce1e21a2b7c64a370dcb17376b8
+          image: ghcr.io/soul-techs/devops-frontend:69fd8332dcb553437c058220a698dcd580a21851
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsNonRoot: true
