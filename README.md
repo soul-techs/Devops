@@ -58,15 +58,18 @@ curl -X POST localhost:8080/messages \
   -d '{"content":"salut"}'
 ```
 
+
 ## Pipeline CI/CD (GitHub Actions)
 
 À chaque `git push` sur `main` :
 
-1. **build** : compilation et tests de l'API avec une base PostgreSQL de test, construction de l'image Docker, scan de l'image avec **Trivy** (failles HIGH et CRITICAL).
-2. **frontend** : `npm ci`, audit des dépendances (`npm audit`), build Next.js.
-3. **publish** : si les deux jobs précédents réussissent, publication des images sur **GitHub Container Registry**, taguées avec le SHA du commit :
+1. **build** : compilation et tests de l'API avec une base PostgreSQL de test, construction de l'image Docker, scan de l'image avec **Trivy** (le pipeline échoue si une faille HIGH ou CRITICAL est trouvée).
+2. **frontend** : `npm ci`, audit des dépendances (`npm audit`), build Next.js, construction de l'image Docker et scan Trivy.
+3. **lint** : vérification du style du code du frontend avec ESLint.
+4. **publish** : si les trois jobs précédents réussissent, publication des images sur **GitHub Container Registry**, taguées avec le SHA du commit :
    - `ghcr.io/soul-techs/devops-api:<sha>`
    - `ghcr.io/soul-techs/devops-frontend:<sha>`
+5. **update-manifests** : remplace les tags d'image dans `k8s/devops.yaml` par le SHA du commit publié et enregistre le changement dans Git.
 
 **Dependabot** propose chaque semaine des mises à jour pour Maven, Docker et GitHub Actions.
 
@@ -92,6 +95,8 @@ Les images des Deployments pointent vers GHCR (tag = SHA d'un commit publié). P
 
 Accéder à l'application :
 
+
+
 ```bash
 kubectl port-forward svc/frontend 3000:3000
 kubectl port-forward svc/app 8080:8080
@@ -113,6 +118,34 @@ kubectl port-forward svc/grafana 3001:3000
 - Prometheus les collecte toutes les 15 secondes.
 - Grafana est connecté à Prometheus par un fichier de provisionnement : http://localhost:3001.
 
+
+## Déploiement continu avec Argo CD (GitOps)
+
+Git est la source de vérité : **Argo CD** surveille le dossier `k8s/` du dépôt et synchronise le cluster avec ce qui y est décrit.
+
+```mermaid
+flowchart LR
+    A["git push"] --> B["GitHub Actions : lint, tests, scan"]
+    B --> C["Publication des images sur GHCR"]
+    C --> D["update-manifests : commit du nouveau SHA dans k8s/"]
+    D --> E["Argo CD détecte le changement"]
+    E --> F["Cluster Kubernetes mis à jour"]
+```
+
+Installation :
+
+```bash
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts \
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+kubectl apply -f argocd/app.yaml
+kubectl port-forward svc/argocd-server -n argocd 8081:443
+```
+
+L'interface est disponible sur https://localhost:8081 (utilisateur `admin`, mot de passe dans le secret `argocd-initial-admin-secret`).
+
+L'application est configurée avec `selfHeal: true` (toute modification manuelle du cluster est annulée) et `prune: false` (aucune ressource n'est supprimée automatiquement).
 ## Sécurité
 
 -
@@ -139,3 +172,6 @@ kubectl port-forward svc/grafana 3001:3000
 - **NetworkPolicies** pour limiter les échanges entre pods.
 - Tests d'intégration avec Testcontainers.
 - Épingler les versions des images tierces (`prom/prometheus`, `grafana/grafana`) au lieu de `latest`.
+
+- Écrire et déboguer des fichiers de pipeline YAML (jobs, dépendances `needs`, permissions).
+- Le principe GitOps : décrire l'état voulu dans Git et laisser un outil l'appliquer.

@@ -84,6 +84,7 @@ jobs:
           --severity HIGH,CRITICAL \
           --exit-code 1 \
           devops-frontend
+
   lint:
      runs-on: ubuntu-latest
      defaults:
