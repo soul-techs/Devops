@@ -146,7 +146,7 @@ jobs:
         with:
           context: ./frontend
           load: true
-          push: 'false'
+          push: false
           tags: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
       - name: Scanner l'image du frontend
         run: |
