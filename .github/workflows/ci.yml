@@ -78,13 +78,12 @@ jobs:
       - name: Scanner l'image du frontend avec Trivy
         run: |
           docker run --rm \
-          -v /var/run/docker.sock:/var/run/docker.sock \
-          aquasec/trivy:latest image \
-          --db-repository public.ecr.aws/aquasecurity/trivy-db \
-          --severity HIGH,CRITICAL \
-          --exit-code 1 \
-          devops-frontend
-
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            devops-frontend
   lint:
      runs-on: ubuntu-latest
      defaults:
@@ -142,13 +141,25 @@ jobs:
       - name: Publier l'image de l'API
         run: docker push ghcr.io/soul-techs/devops-api:${{ github.sha }}
 
-      - name: Publier l'image du frontend
+      - name: Contruire l'image du frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
-          push: true
+          load: true
+          push: 'false'
           tags: ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
+      - name: Scanner l'image du frontend
+        run: |
+            docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
 
+            - name: Publier l'image du frontend
+              run:  docker push ghcr.io/soul-techs/devops-frontend:${{ github.sha }}
 
   update-manifests:
     needs: publish
