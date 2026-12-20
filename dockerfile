@@ -6,7 +6,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q package -DskipTests \
     -Dmaven.wagon.http.retryHandler.count=5
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 RUN apt-get update \
  && apt-get install -y --only-upgrade libc6 libc-bin locales libc-gconv-modules-extra \
